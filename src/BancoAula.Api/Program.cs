@@ -1,6 +1,10 @@
 using System.Globalization;
 using BancoAula.Api.Dados;
 using BancoAula.Api.Intermediarios;
+using BancoAula.Api.Repositorios;
+using BancoAula.Api.Repositorios.Interfaces;
+using BancoAula.Api.Servicos;
+using BancoAula.Api.Servicos.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 // valores e datas nas mensagens sempre no formato brasileiro, em qualquer máquina
@@ -14,6 +18,12 @@ var builder = WebApplication.CreateBuilder(args);
 // Scoped (padrão): um contexto por requisição, compartilhado pelos repositórios dela
 builder.Services.AddDbContext<BancoContexto>(opcoes =>
     opcoes.UseSqlServer(builder.Configuration.GetConnectionString("Padrao")));
+
+// repositórios
+builder.Services.AddScoped<IAgenciaRepositorio, AgenciaRepositorio>();
+
+// serviços
+builder.Services.AddScoped<IAgenciaServico, AgenciaServico>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
