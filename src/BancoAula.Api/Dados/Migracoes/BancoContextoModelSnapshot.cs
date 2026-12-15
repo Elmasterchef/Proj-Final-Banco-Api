@@ -43,6 +43,20 @@ namespace BancoAula.Api.Dados.Migracoes
                     b.HasKey("Id");
 
                     b.ToTable("Agencias");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Cidade = "Campo Grande",
+                            Nome = "Centro"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Cidade = "Campo Grande",
+                            Nome = "Moreninhas"
+                        });
                 });
 
             modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.Cliente", b =>
@@ -78,6 +92,46 @@ namespace BancoAula.Api.Dados.Migracoes
                         .IsUnique();
 
                     b.ToTable("Clientes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Cidade = "Campo Grande",
+                            Cpf = "11111111111",
+                            Nome = "João da Silva"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Cidade = "Campo Grande",
+                            Cpf = "22222222222",
+                            Nome = "Maria Oliveira"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Cidade = "Campo Grande",
+                            Cpf = "34567890123",
+                            Email = "carla.mendes@email.com",
+                            Nome = "Carla Mendes"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Cidade = "Campo Grande",
+                            Cpf = "45678901234",
+                            Email = "diego.rocha@email.com",
+                            Nome = "Diego Rocha"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Cidade = "Campo Grande",
+                            Cpf = "56789012345",
+                            Email = "eduarda.alves@email.com",
+                            Nome = "Eduarda Alves"
+                        });
                 });
 
             modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.Conta", b =>
@@ -121,6 +175,68 @@ namespace BancoAula.Api.Dados.Migracoes
                         .IsUnique();
 
                     b.ToTable("Contas");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AgenciaId = 1,
+                            Ativa = true,
+                            ClienteId = 1,
+                            Numero = "10001-1",
+                            Saldo = 2500.00m,
+                            Tipo = "Corrente"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AgenciaId = 1,
+                            Ativa = true,
+                            ClienteId = 1,
+                            Numero = "10001-2",
+                            Saldo = 8000.00m,
+                            Tipo = "Poupanca"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AgenciaId = 2,
+                            Ativa = true,
+                            ClienteId = 2,
+                            Numero = "20001-1",
+                            Saldo = 1200.00m,
+                            Tipo = "Corrente"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AgenciaId = 2,
+                            Ativa = true,
+                            ClienteId = 3,
+                            Numero = "20002-1",
+                            Saldo = 3200.00m,
+                            Tipo = "Salario"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AgenciaId = 1,
+                            Ativa = true,
+                            ClienteId = 4,
+                            Numero = "30001-1",
+                            Saldo = 450.00m,
+                            Tipo = "Corrente"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AgenciaId = 2,
+                            Ativa = true,
+                            ClienteId = 5,
+                            Numero = "30002-1",
+                            Saldo = 0.00m,
+                            Tipo = "Corrente"
+                        });
                 });
 
             modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.Transacao", b =>
@@ -156,6 +272,71 @@ namespace BancoAula.Api.Dados.Migracoes
                     b.HasIndex("ContaId");
 
                     b.ToTable("Transacoes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ContaId = 1,
+                            DataHora = new DateTime(2026, 11, 2, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            Descricao = "Depósito inicial",
+                            Tipo = "Deposito",
+                            Valor = 3000.00m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ContaId = 1,
+                            DataHora = new DateTime(2026, 11, 5, 14, 20, 0, 0, DateTimeKind.Unspecified),
+                            Descricao = "Saque no caixa eletrônico",
+                            Tipo = "Saque",
+                            Valor = 500.00m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ContaId = 2,
+                            DataHora = new DateTime(2026, 11, 2, 9, 15, 0, 0, DateTimeKind.Unspecified),
+                            Descricao = "Depósito inicial",
+                            Tipo = "Deposito",
+                            Valor = 8000.00m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ContaId = 3,
+                            DataHora = new DateTime(2026, 11, 3, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Descricao = "Depósito inicial",
+                            Tipo = "Deposito",
+                            Valor = 1215.00m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ContaId = 3,
+                            DataHora = new DateTime(2026, 11, 10, 8, 0, 0, 0, DateTimeKind.Unspecified),
+                            Descricao = "Tarifa de manutenção",
+                            Tipo = "Tarifa",
+                            Valor = 15.00m
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ContaId = 4,
+                            DataHora = new DateTime(2026, 11, 5, 7, 0, 0, 0, DateTimeKind.Unspecified),
+                            Descricao = "Crédito de salário",
+                            Tipo = "Deposito",
+                            Valor = 3200.00m
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ContaId = 5,
+                            DataHora = new DateTime(2026, 11, 6, 16, 45, 0, 0, DateTimeKind.Unspecified),
+                            Descricao = "Depósito inicial",
+                            Tipo = "Deposito",
+                            Valor = 450.00m
+                        });
                 });
 
             modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.Conta", b =>

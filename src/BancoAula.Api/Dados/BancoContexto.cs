@@ -64,5 +64,7 @@ public class BancoContexto : DbContext
                 .HasForeignKey(t => t.ContaId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
+
+        DadosIniciais.Popular(modelo);
     }
 }
