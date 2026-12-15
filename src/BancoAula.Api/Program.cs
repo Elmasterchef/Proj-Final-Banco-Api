@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using BancoAula.Api.Dados;
 using BancoAula.Api.Intermediarios;
 using BancoAula.Api.Repositorios;
@@ -22,12 +23,16 @@ builder.Services.AddDbContext<BancoContexto>(opcoes =>
 // repositórios
 builder.Services.AddScoped<IAgenciaRepositorio, AgenciaRepositorio>();
 builder.Services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
+builder.Services.AddScoped<IContaRepositorio, ContaRepositorio>();
 
 // serviços
 builder.Services.AddScoped<IAgenciaServico, AgenciaServico>();
 builder.Services.AddScoped<IClienteServico, ClienteServico>();
+builder.Services.AddScoped<IContaServico, ContaServico>();
 
-builder.Services.AddControllers();
+// enums trafegam como texto no JSON ("Corrente" em vez de 0)
+builder.Services.AddControllers()
+    .AddJsonOptions(opcoes => opcoes.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
