@@ -21,9 +21,11 @@ builder.Services.AddDbContext<BancoContexto>(opcoes =>
 
 // repositórios
 builder.Services.AddScoped<IAgenciaRepositorio, AgenciaRepositorio>();
+builder.Services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
 
 // serviços
 builder.Services.AddScoped<IAgenciaServico, AgenciaServico>();
+builder.Services.AddScoped<IClienteServico, ClienteServico>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
