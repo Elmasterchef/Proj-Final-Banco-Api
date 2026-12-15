@@ -29,6 +29,7 @@ builder.Services.AddScoped<IContaRepositorio, ContaRepositorio>();
 builder.Services.AddScoped<IAgenciaServico, AgenciaServico>();
 builder.Services.AddScoped<IClienteServico, ClienteServico>();
 builder.Services.AddScoped<IContaServico, ContaServico>();
+builder.Services.AddScoped<IMovimentacaoServico, MovimentacaoServico>();
 
 // enums trafegam como texto no JSON ("Corrente" em vez de 0)
 builder.Services.AddControllers()
