@@ -290,7 +290,10 @@ namespace BancoAula.Api.Dados.Migracoes
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClienteId");
+                    b.HasIndex("ClienteId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Emprestimos_UmEmAbertoPorCliente")
+                        .HasFilter("[Status] = 'Aprovado'");
 
                     b.HasIndex("ContaId");
 

@@ -77,6 +77,12 @@ public class BancoContexto : DbContext
             emprestimo.Property(e => e.TaxaJurosMensal).HasPrecision(5, 4);
             emprestimo.Property(e => e.MotivoRecusa).HasMaxLength(300);
 
+            // garante no banco um único empréstimo em aberto por cliente, mesmo com pedidos simultâneos
+            emprestimo.HasIndex(e => e.ClienteId)
+                .IsUnique()
+                .HasFilter("[Status] = 'Aprovado'")
+                .HasDatabaseName("IX_Emprestimos_UmEmAbertoPorCliente");
+
             emprestimo.HasOne(e => e.Cliente)
                 .WithMany(c => c.Emprestimos)
                 .HasForeignKey(e => e.ClienteId)

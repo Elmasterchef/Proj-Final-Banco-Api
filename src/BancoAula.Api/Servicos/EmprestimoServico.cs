@@ -4,6 +4,8 @@ using BancoAula.Api.Modelos.Entidades;
 using BancoAula.Api.Modelos.Enumeradores;
 using BancoAula.Api.Repositorios.Interfaces;
 using BancoAula.Api.Servicos.Interfaces;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace BancoAula.Api.Servicos;
 
@@ -93,7 +95,16 @@ public class EmprestimoServico : IEmprestimoServico
 
         // empréstimo, parcelas, saldo da conta e transação vão juntos no mesmo SaveChanges
         _emprestimoRepositorio.Adicionar(emprestimo);
-        await _emprestimoRepositorio.Salvar();
+
+        try
+        {
+            await _emprestimoRepositorio.Salvar();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            // dois pedidos ao mesmo tempo passaram na checagem acima; o índice único barrou o segundo
+            throw new ExcecaoConflito("O cliente já possui um empréstimo em aberto.");
+        }
 
         return new EmprestimoDetalheResposta(emprestimo);
     }
