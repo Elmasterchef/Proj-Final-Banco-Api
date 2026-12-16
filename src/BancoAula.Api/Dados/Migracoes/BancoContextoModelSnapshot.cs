@@ -156,6 +156,12 @@ namespace BancoAula.Api.Dados.Migracoes
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<decimal>("Saldo")
                         .HasPrecision(12, 2)
                         .HasColumnType("decimal(12,2)");
@@ -184,6 +190,7 @@ namespace BancoAula.Api.Dados.Migracoes
                             Ativa = true,
                             ClienteId = 1,
                             Numero = "10001-1",
+                            RowVersion = new byte[0],
                             Saldo = 2500.00m,
                             Tipo = "Corrente"
                         },
@@ -194,6 +201,7 @@ namespace BancoAula.Api.Dados.Migracoes
                             Ativa = true,
                             ClienteId = 1,
                             Numero = "10001-2",
+                            RowVersion = new byte[0],
                             Saldo = 8000.00m,
                             Tipo = "Poupanca"
                         },
@@ -204,6 +212,7 @@ namespace BancoAula.Api.Dados.Migracoes
                             Ativa = true,
                             ClienteId = 2,
                             Numero = "20001-1",
+                            RowVersion = new byte[0],
                             Saldo = 1200.00m,
                             Tipo = "Corrente"
                         },
@@ -214,6 +223,7 @@ namespace BancoAula.Api.Dados.Migracoes
                             Ativa = true,
                             ClienteId = 3,
                             Numero = "20002-1",
+                            RowVersion = new byte[0],
                             Saldo = 3200.00m,
                             Tipo = "Salario"
                         },
@@ -224,6 +234,7 @@ namespace BancoAula.Api.Dados.Migracoes
                             Ativa = true,
                             ClienteId = 4,
                             Numero = "30001-1",
+                            RowVersion = new byte[0],
                             Saldo = 450.00m,
                             Tipo = "Corrente"
                         },
@@ -234,6 +245,7 @@ namespace BancoAula.Api.Dados.Migracoes
                             Ativa = true,
                             ClienteId = 5,
                             Numero = "30002-1",
+                            RowVersion = new byte[0],
                             Saldo = 0.00m,
                             Tipo = "Corrente"
                         });

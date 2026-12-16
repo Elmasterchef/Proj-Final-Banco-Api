@@ -43,6 +43,10 @@ public class BancoContexto : DbContext
             conta.Property(c => c.Numero).HasMaxLength(20);
             conta.HasIndex(c => c.Numero).IsUnique();
 
+            // se duas operações alterarem a mesma conta ao mesmo tempo, a segunda falha
+            // com DbUpdateConcurrencyException (409 no middleware) em vez de sobrescrever o saldo
+            conta.Property(c => c.RowVersion).IsRowVersion();
+
             // Restrict: o banco não deixa apagar cliente ou agência que ainda tenham contas
             conta.HasOne(c => c.Cliente)
                 .WithMany(cl => cl.Contas)
