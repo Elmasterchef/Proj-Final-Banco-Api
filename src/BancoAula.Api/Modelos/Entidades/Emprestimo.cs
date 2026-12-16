@@ -12,7 +12,7 @@ public class Emprestimo
 
     public decimal ValorSolicitado { get; set; }
 
-    // em percentual: 2,5 significa 2,5% ao mês
+    // em fração: 0,02 significa 2% ao mês (entra direto na fórmula da Tabela Price)
     public decimal TaxaJurosMensal { get; set; }
 
     public int QuantidadeParcelas { get; set; }
