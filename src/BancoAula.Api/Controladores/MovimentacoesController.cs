@@ -40,4 +40,17 @@ public class MovimentacoesController : ControllerBase
         var operacao = await _movimentacaoServico.Sacar(id, requisicao.Valor);
         return StatusCode(StatusCodes.Status201Created, operacao);
     }
+
+    // rota própria: a transferência envolve duas contas, não pertence a nenhuma delas
+    [HttpPost("api/transferencias")]
+    [ProducesResponseType(typeof(TransferenciaResposta), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<ActionResult<TransferenciaResposta>> Transferir(TransferenciaRequisicao requisicao)
+    {
+        var transferencia = await _movimentacaoServico.Transferir(requisicao);
+        return StatusCode(StatusCodes.Status201Created, transferencia);
+    }
 }
