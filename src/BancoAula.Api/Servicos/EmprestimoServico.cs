@@ -94,6 +94,63 @@ public class EmprestimoServico : IEmprestimoServico
         return new EmprestimoDetalheResposta(emprestimo);
     }
 
+    public async Task<PagamentoParcelaResposta> PagarParcela(int emprestimoId, int numeroParcela)
+    {
+        var emprestimo = await BuscarEmprestimo(emprestimoId);
+
+        if (emprestimo.Status == StatusEmprestimo.Recusado)
+            throw new ExcecaoRegraNegocio("Empréstimo recusado não possui parcelas para pagar.");
+
+        if (emprestimo.Status == StatusEmprestimo.Quitado)
+            throw new ExcecaoRegraNegocio("Esse empréstimo já está quitado.");
+
+        var parcela = emprestimo.Parcelas.FirstOrDefault(p => p.Numero == numeroParcela)
+            ?? throw new ExcecaoNaoEncontrado($"Parcela {numeroParcela} não encontrada nesse empréstimo.");
+
+        if (parcela.Status == StatusParcela.Paga)
+            throw new ExcecaoRegraNegocio($"A parcela {numeroParcela} já foi paga.");
+
+        // as parcelas precisam ser pagas em ordem (a lista já veio do banco pelo Include)
+        var anteriorPendente = emprestimo.Parcelas
+            .Where(p => p.Numero < numeroParcela && p.Status == StatusParcela.Pendente)
+            .OrderBy(p => p.Numero)
+            .FirstOrDefault();
+
+        if (anteriorPendente != null)
+            throw new ExcecaoRegraNegocio($"A parcela {anteriorPendente.Numero} ainda está pendente. Pague as parcelas em ordem.");
+
+        var conta = emprestimo.Conta;
+        if (!conta.Ativa)
+            throw new ExcecaoRegraNegocio("A conta vinculada ao empréstimo está inativa.");
+
+        if (conta.Saldo < parcela.Valor)
+            throw new ExcecaoSaldoInsuficiente();
+
+        conta.Debitar(parcela.Valor, TipoTransacao.PagamentoParcela,
+            $"Pagamento da parcela {parcela.Numero}/{emprestimo.QuantidadeParcelas} do empréstimo {emprestimo.Id}");
+
+        parcela.Status = StatusParcela.Paga;
+        parcela.DataPagamento = DateTime.Now;
+
+        var restantes = emprestimo.Parcelas.Count(p => p.Status == StatusParcela.Pendente);
+        if (restantes == 0)
+            emprestimo.Status = StatusEmprestimo.Quitado;
+
+        // débito, transação, parcela e status do empréstimo num único SaveChanges (atômico)
+        await _emprestimoRepositorio.Salvar();
+
+        return new PagamentoParcelaResposta
+        {
+            EmprestimoId = emprestimo.Id,
+            NumeroParcela = parcela.Numero,
+            ValorPago = parcela.Valor,
+            DataPagamento = parcela.DataPagamento.Value,
+            ParcelasRestantes = restantes,
+            StatusEmprestimo = emprestimo.Status,
+            SaldoConta = conta.Saldo
+        };
+    }
+
     private static void GerarParcelas(Emprestimo emprestimo)
     {
         var valorParcela = TabelaPrice.CalcularParcela(
