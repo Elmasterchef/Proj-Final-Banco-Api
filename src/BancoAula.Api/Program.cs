@@ -25,12 +25,14 @@ builder.Services.AddScoped<IAgenciaRepositorio, AgenciaRepositorio>();
 builder.Services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
 builder.Services.AddScoped<IContaRepositorio, ContaRepositorio>();
 builder.Services.AddScoped<ITransacaoRepositorio, TransacaoRepositorio>();
+builder.Services.AddScoped<IEmprestimoRepositorio, EmprestimoRepositorio>();
 
 // serviços
 builder.Services.AddScoped<IAgenciaServico, AgenciaServico>();
 builder.Services.AddScoped<IClienteServico, ClienteServico>();
 builder.Services.AddScoped<IContaServico, ContaServico>();
 builder.Services.AddScoped<IMovimentacaoServico, MovimentacaoServico>();
+builder.Services.AddScoped<IEmprestimoServico, EmprestimoServico>();
 
 // enums trafegam como texto no JSON ("Corrente" em vez de 0)
 builder.Services.AddControllers()
