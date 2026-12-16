@@ -59,6 +59,10 @@ public class EmprestimoServico : IEmprestimoServico
         if (!conta.Ativa)
             throw new ExcecaoRegraNegocio("A conta informada está inativa.");
 
+        // sem isso, o dinheiro de um empréstimo contaria como saldo para aprovar o próximo
+        if (await _emprestimoRepositorio.PossuiEmprestimoEmAberto(requisicao.ClienteId))
+            throw new ExcecaoRegraNegocio("O cliente já possui um empréstimo em aberto.");
+
         var emprestimo = new Emprestimo
         {
             ClienteId = requisicao.ClienteId,

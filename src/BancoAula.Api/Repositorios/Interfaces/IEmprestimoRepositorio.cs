@@ -10,6 +10,9 @@ public interface IEmprestimoRepositorio
     // traz junto as parcelas e a conta: o pagamento precisa das duas
     Task<Emprestimo?> ObterComParcelas(int id);
 
+    // aprovado e ainda não quitado
+    Task<bool> PossuiEmprestimoEmAberto(int clienteId);
+
     void Adicionar(Emprestimo emprestimo);
     Task Salvar();
 }

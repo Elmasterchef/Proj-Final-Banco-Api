@@ -36,6 +36,12 @@ public class EmprestimoRepositorio : IEmprestimoRepositorio
             .FirstOrDefaultAsync(e => e.Id == id);
     }
 
+    public Task<bool> PossuiEmprestimoEmAberto(int clienteId)
+    {
+        return _contexto.Emprestimos
+            .AnyAsync(e => e.ClienteId == clienteId && e.Status == StatusEmprestimo.Aprovado);
+    }
+
     public void Adicionar(Emprestimo emprestimo)
     {
         // as parcelas que estiverem na lista entram junto no mesmo SaveChanges
