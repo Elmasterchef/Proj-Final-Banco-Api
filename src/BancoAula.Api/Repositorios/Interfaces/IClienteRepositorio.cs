@@ -12,6 +12,7 @@ public interface IClienteRepositorio
     Task<bool> CpfExiste(string cpf, int? ignorarClienteId = null);
 
     Task<bool> PossuiContas(int id);
+    Task<bool> PossuiEmprestimos(int id);
     void Adicionar(Cliente cliente);
     void Remover(Cliente cliente);
     Task Salvar();

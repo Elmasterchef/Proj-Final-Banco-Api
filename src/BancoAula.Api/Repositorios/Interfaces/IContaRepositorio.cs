@@ -12,6 +12,9 @@ public interface IContaRepositorio
     Task<Conta?> ObterComClienteEAgencia(int id);
     Task<bool> NumeroExiste(string numero);
 
+    // usado na análise de crédito do empréstimo
+    Task<decimal> SomarSaldoContasAtivas(int clienteId);
+
     // conta não é apagada, só encerrada (Ativa = false); por isso não há Remover
     void Adicionar(Conta conta);
     Task Salvar();
