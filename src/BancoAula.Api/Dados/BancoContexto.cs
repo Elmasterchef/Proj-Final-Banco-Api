@@ -13,6 +13,8 @@ public class BancoContexto : DbContext
     public DbSet<Cliente> Clientes => Set<Cliente>();
     public DbSet<Conta> Contas => Set<Conta>();
     public DbSet<Transacao> Transacoes => Set<Transacao>();
+    public DbSet<Emprestimo> Emprestimos => Set<Emprestimo>();
+    public DbSet<Parcela> Parcelas => Set<Parcela>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configuracao)
     {
@@ -67,6 +69,41 @@ public class BancoContexto : DbContext
                 .WithMany(c => c.Transacoes)
                 .HasForeignKey(t => t.ContaId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelo.Entity<Emprestimo>(emprestimo =>
+        {
+            // a taxa não é valor monetário: 0,0175 precisa de 4 casas decimais
+            emprestimo.Property(e => e.TaxaJurosMensal).HasPrecision(5, 4);
+            emprestimo.Property(e => e.MotivoRecusa).HasMaxLength(300);
+
+            // garante no banco um único empréstimo em aberto por cliente, mesmo com pedidos simultâneos
+            emprestimo.HasIndex(e => e.ClienteId)
+                .IsUnique()
+                .HasFilter("[Status] = 'Aprovado'")
+                .HasDatabaseName("IX_Emprestimos_UmEmAbertoPorCliente");
+
+            emprestimo.HasOne(e => e.Cliente)
+                .WithMany(c => c.Emprestimos)
+                .HasForeignKey(e => e.ClienteId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            emprestimo.HasOne(e => e.Conta)
+                .WithMany()
+                .HasForeignKey(e => e.ContaId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelo.Entity<Parcela>(parcela =>
+        {
+            // não pode existir duas "parcela 3" no mesmo empréstimo
+            parcela.HasIndex(p => new { p.EmprestimoId, p.Numero }).IsUnique();
+
+            // Cascade: a parcela não existe sem o empréstimo
+            parcela.HasOne(p => p.Emprestimo)
+                .WithMany(e => e.Parcelas)
+                .HasForeignKey(p => p.EmprestimoId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         DadosIniciais.Popular(modelo);

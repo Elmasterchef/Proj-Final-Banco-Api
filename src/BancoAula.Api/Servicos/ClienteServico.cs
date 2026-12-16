@@ -62,6 +62,10 @@ public class ClienteServico : IClienteServico
         if (await _clienteRepositorio.PossuiContas(id))
             throw new ExcecaoConflito("Não é possível remover o cliente porque ele possui contas vinculadas.");
 
+        // protege o histórico: sem isso o Restrict do banco viraria um 500 em vez de uma mensagem clara
+        if (await _clienteRepositorio.PossuiEmprestimos(id))
+            throw new ExcecaoConflito("Não é possível remover o cliente porque ele possui empréstimos.");
+
         _clienteRepositorio.Remover(cliente);
         await _clienteRepositorio.Salvar();
     }
