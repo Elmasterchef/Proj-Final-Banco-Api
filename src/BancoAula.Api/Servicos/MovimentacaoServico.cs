@@ -44,6 +44,39 @@ public class MovimentacaoServico : IMovimentacaoServico
         return OperacaoResposta.De(transacao, conta);
     }
 
+    public async Task<TransferenciaResposta> Transferir(TransferenciaRequisicao requisicao)
+    {
+        ValidacaoValor.ValidarValorMonetario(requisicao.Valor);
+
+        if (requisicao.ContaOrigemId == requisicao.ContaDestinoId)
+            throw new ExcecaoValidacao("A conta de origem e a conta de destino devem ser diferentes.");
+
+        var origem = await BuscarContaAtiva(requisicao.ContaOrigemId);
+        var destino = await BuscarContaAtiva(requisicao.ContaDestinoId);
+
+        if (origem.Saldo < requisicao.Valor)
+            throw new ExcecaoSaldoInsuficiente();
+
+        var enviada = origem.Debitar(requisicao.Valor, TipoTransacao.TransferenciaEnviada,
+            $"Transferência enviada para a conta {destino.Numero}");
+        destino.Creditar(requisicao.Valor, TipoTransacao.TransferenciaRecebida,
+            $"Transferência recebida da conta {origem.Numero}");
+
+        // Um único SaveChanges grava as duas contas e as duas transações dentro da mesma
+        // transação do banco: se qualquer parte falhar, nada é gravado (operação atômica).
+        await _contaRepositorio.Salvar();
+
+        return new TransferenciaResposta
+        {
+            ContaOrigemId = origem.Id,
+            ContaDestinoId = destino.Id,
+            Valor = requisicao.Valor,
+            DataHora = enviada.DataHora,
+            SaldoOrigem = origem.Saldo,
+            SaldoDestino = destino.Saldo
+        };
+    }
+
     private async Task<Conta> BuscarContaAtiva(int contaId)
     {
         var conta = await _contaRepositorio.ObterPorId(contaId)
