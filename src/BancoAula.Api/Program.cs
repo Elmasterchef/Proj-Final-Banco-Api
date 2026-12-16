@@ -24,6 +24,7 @@ builder.Services.AddDbContext<BancoContexto>(opcoes =>
 builder.Services.AddScoped<IAgenciaRepositorio, AgenciaRepositorio>();
 builder.Services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
 builder.Services.AddScoped<IContaRepositorio, ContaRepositorio>();
+builder.Services.AddScoped<ITransacaoRepositorio, TransacaoRepositorio>();
 
 // serviços
 builder.Services.AddScoped<IAgenciaServico, AgenciaServico>();

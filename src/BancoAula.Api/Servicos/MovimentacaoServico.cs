@@ -10,10 +10,12 @@ namespace BancoAula.Api.Servicos;
 public class MovimentacaoServico : IMovimentacaoServico
 {
     private readonly IContaRepositorio _contaRepositorio;
+    private readonly ITransacaoRepositorio _transacaoRepositorio;
 
-    public MovimentacaoServico(IContaRepositorio contaRepositorio)
+    public MovimentacaoServico(IContaRepositorio contaRepositorio, ITransacaoRepositorio transacaoRepositorio)
     {
         _contaRepositorio = contaRepositorio;
+        _transacaoRepositorio = transacaoRepositorio;
     }
 
     public async Task<OperacaoResposta> Depositar(int contaId, decimal valor)
@@ -74,6 +76,26 @@ public class MovimentacaoServico : IMovimentacaoServico
             DataHora = enviada.DataHora,
             SaldoOrigem = origem.Saldo,
             SaldoDestino = destino.Saldo
+        };
+    }
+
+    public async Task<ExtratoResposta> ObterExtrato(int contaId, DateTime? de, DateTime? ate, TipoTransacao? tipo)
+    {
+        // não exige conta ativa: conta encerrada continua tendo histórico
+        var conta = await _contaRepositorio.ObterPorId(contaId)
+            ?? throw new ExcecaoNaoEncontrado($"Conta {contaId} não encontrada.");
+
+        if (de.HasValue && ate.HasValue && de.Value.Date > ate.Value.Date)
+            throw new ExcecaoValidacao("A data inicial (de) não pode ser maior que a data final (ate).");
+
+        var transacoes = await _transacaoRepositorio.ListarPorConta(contaId, de, ate, tipo);
+
+        return new ExtratoResposta
+        {
+            ContaId = conta.Id,
+            Numero = conta.Numero,
+            SaldoAtual = conta.Saldo,
+            Transacoes = transacoes.Select(TransacaoResposta.De).ToList()
         };
     }
 
