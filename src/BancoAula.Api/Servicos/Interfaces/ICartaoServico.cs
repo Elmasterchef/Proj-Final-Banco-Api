@@ -9,4 +9,6 @@ public interface ICartaoServico
     Task<RegistroCompraResposta> RegistrarCompra(int cartaoId, CompraRequisicao requisicao);
     Task<FaturaResposta> ObterFatura(int cartaoId, int mes, int ano);
     Task<PagamentoFaturaResposta> PagarFatura(int cartaoId, PagarFaturaRequisicao requisicao);
+    Task<CartaoResposta> Bloquear(int cartaoId);
+    Task<CartaoResposta> Desbloquear(int cartaoId);
 }

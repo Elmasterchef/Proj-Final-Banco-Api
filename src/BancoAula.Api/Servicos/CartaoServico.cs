@@ -169,6 +169,40 @@ public class CartaoServico : ICartaoServico
         };
     }
 
+    public async Task<CartaoResposta> Bloquear(int cartaoId)
+    {
+        var cartao = await BuscarCartao(cartaoId);
+
+        if (cartao.Status == StatusCartao.Bloqueado)
+            throw new ExcecaoRegraNegocio("O cartão já está bloqueado.");
+
+        cartao.Status = StatusCartao.Bloqueado;
+        await _cartaoRepositorio.Salvar();
+
+        return CartaoResposta.De(cartao);
+    }
+
+    public async Task<CartaoResposta> Desbloquear(int cartaoId)
+    {
+        var cartao = await _cartaoRepositorio.ObterComConta(cartaoId)
+            ?? throw new ExcecaoNaoEncontrado($"Cartão {cartaoId} não encontrado.");
+
+        if (cartao.Status == StatusCartao.Ativo)
+            throw new ExcecaoRegraNegocio("O cartão já está ativo.");
+
+        if (!cartao.Conta.Ativa)
+            throw new ExcecaoRegraNegocio("A conta do cartão está encerrada.");
+
+        // enquanto este estava bloqueado, a conta pode ter recebido um cartão novo
+        if (await _cartaoRepositorio.ContaPossuiCartaoAtivo(cartao.ContaId))
+            throw new ExcecaoRegraNegocio("A conta já possui outro cartão ativo.");
+
+        cartao.Status = StatusCartao.Ativo;
+        await _cartaoRepositorio.Salvar();
+
+        return CartaoResposta.De(cartao);
+    }
+
     private static void ValidarMesAno(int mes, int ano)
     {
         if (mes < 1 || mes > 12)
