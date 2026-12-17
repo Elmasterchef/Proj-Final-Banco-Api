@@ -65,6 +65,41 @@ public class CartaoServico : ICartaoServico
         return CartaoResposta.De(cartao);
     }
 
+    public async Task<RegistroCompraResposta> RegistrarCompra(int cartaoId, CompraRequisicao requisicao)
+    {
+        ValidacaoValor.ValidarValorMonetario(requisicao.Valor);
+        var cartao = await BuscarCartao(cartaoId);
+
+        if (cartao.Status != StatusCartao.Ativo)
+            throw new ExcecaoRegraNegocio("O cartão está bloqueado e não pode registrar compras.");
+
+        if (requisicao.Valor > cartao.LimiteDisponivel)
+            throw new ExcecaoRegraNegocio(
+                $"Limite insuficiente. Limite disponível: R$ {cartao.LimiteDisponivel:N2}.");
+
+        var compra = new CompraCartao
+        {
+            CartaoId = cartao.Id,
+            Descricao = requisicao.Descricao.Trim(),
+            Valor = requisicao.Valor,
+            DataCompra = DateTime.Now,
+            Paga = false
+        };
+
+        // crédito: a compra reduz o limite; o saldo da conta só muda quando a fatura é paga
+        cartao.LimiteDisponivel -= requisicao.Valor;
+        _cartaoRepositorio.AdicionarCompra(compra);
+
+        // compra e limite no mesmo SaveChanges; o RowVersion do cartão barra compras simultâneas (409)
+        await _cartaoRepositorio.Salvar();
+
+        return new RegistroCompraResposta
+        {
+            Compra = CompraResposta.De(compra),
+            LimiteDisponivel = cartao.LimiteDisponivel
+        };
+    }
+
     private async Task<string> GerarNumeroUnico()
     {
         string numero;
