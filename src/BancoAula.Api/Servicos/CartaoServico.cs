@@ -100,6 +100,84 @@ public class CartaoServico : ICartaoServico
         };
     }
 
+    public async Task<FaturaResposta> ObterFatura(int cartaoId, int mes, int ano)
+    {
+        ValidarMesAno(mes, ano);
+        var cartao = await BuscarCartao(cartaoId);
+
+        var compras = await _cartaoRepositorio.ListarComprasDoMes(cartao.Id, mes, ano);
+        var total = compras.Sum(c => c.Valor);
+        var totalPago = compras.Where(c => c.Paga).Sum(c => c.Valor);
+
+        return new FaturaResposta
+        {
+            CartaoId = cartao.Id,
+            Mes = mes,
+            Ano = ano,
+            Total = total,
+            TotalPago = totalPago,
+            TotalEmAberto = total - totalPago,
+            Compras = compras.Select(CompraResposta.De).ToList()
+        };
+    }
+
+    // não confere o status: cartão bloqueado não compra, mas continua podendo pagar a dívida
+    public async Task<PagamentoFaturaResposta> PagarFatura(int cartaoId, PagarFaturaRequisicao requisicao)
+    {
+        ValidarMesAno(requisicao.Mes, requisicao.Ano);
+
+        var cartao = await _cartaoRepositorio.ObterComConta(cartaoId)
+            ?? throw new ExcecaoNaoEncontrado($"Cartão {cartaoId} não encontrado.");
+
+        var comprasEmAberto = (await _cartaoRepositorio.ListarComprasDoMes(cartao.Id, requisicao.Mes, requisicao.Ano))
+            .Where(c => !c.Paga)
+            .ToList();
+
+        var total = comprasEmAberto.Sum(c => c.Valor);
+        if (total == 0)
+            throw new ExcecaoRegraNegocio("Essa fatura não tem valor em aberto.");
+
+        var conta = cartao.Conta;
+        if (!conta.Ativa)
+            throw new ExcecaoRegraNegocio("A conta vinculada ao cartão está inativa.");
+
+        if (conta.Saldo < total)
+            throw new ExcecaoSaldoInsuficiente();
+
+        // no extrato aparecem só os 4 últimos dígitos do cartão
+        conta.Debitar(total, TipoTransacao.PagamentoFatura,
+            $"Pagamento da fatura {requisicao.Mes:00}/{requisicao.Ano} do cartão final {cartao.Numero[^4..]}");
+
+        foreach (var compra in comprasEmAberto)
+            compra.Paga = true;
+
+        // o valor pago volta para o limite disponível
+        cartao.LimiteDisponivel += total;
+
+        // débito, transação, compras e limite num único SaveChanges (atômico)
+        await _cartaoRepositorio.Salvar();
+
+        return new PagamentoFaturaResposta
+        {
+            CartaoId = cartao.Id,
+            Mes = requisicao.Mes,
+            Ano = requisicao.Ano,
+            ValorPago = total,
+            ComprasPagas = comprasEmAberto.Count,
+            LimiteDisponivel = cartao.LimiteDisponivel,
+            SaldoConta = conta.Saldo
+        };
+    }
+
+    private static void ValidarMesAno(int mes, int ano)
+    {
+        if (mes < 1 || mes > 12)
+            throw new ExcecaoValidacao("Informe um mês entre 1 e 12.");
+
+        if (ano < 2000 || ano > 2100)
+            throw new ExcecaoValidacao("Informe um ano válido.");
+    }
+
     private async Task<string> GerarNumeroUnico()
     {
         string numero;
