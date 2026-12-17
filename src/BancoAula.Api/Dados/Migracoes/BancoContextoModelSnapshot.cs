@@ -59,6 +59,63 @@ namespace BancoAula.Api.Dados.Migracoes
                         });
                 });
 
+            modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.Cartao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ContaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DataEmissao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Limite")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal>("LimiteDisponivel")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("NomeImpresso")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("Numero")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nchar(16)")
+                        .IsFixedLength();
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContaId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Cartoes_UmAtivoPorConta")
+                        .HasFilter("[Status] = 'Ativo'");
+
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
+                    b.ToTable("Cartoes");
+                });
+
             modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.Cliente", b =>
                 {
                     b.Property<int>("Id")
@@ -132,6 +189,39 @@ namespace BancoAula.Api.Dados.Migracoes
                             Email = "eduarda.alves@email.com",
                             Nome = "Eduarda Alves"
                         });
+                });
+
+            modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.CompraCartao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CartaoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DataCompra")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("Paga")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CartaoId");
+
+                    b.ToTable("ComprasCartao");
                 });
 
             modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.Conta", b =>
@@ -437,6 +527,28 @@ namespace BancoAula.Api.Dados.Migracoes
                         });
                 });
 
+            modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.Cartao", b =>
+                {
+                    b.HasOne("BancoAula.Api.Modelos.Entidades.Conta", "Conta")
+                        .WithMany()
+                        .HasForeignKey("ContaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Conta");
+                });
+
+            modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.CompraCartao", b =>
+                {
+                    b.HasOne("BancoAula.Api.Modelos.Entidades.Cartao", "Cartao")
+                        .WithMany("Compras")
+                        .HasForeignKey("CartaoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cartao");
+                });
+
             modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.Conta", b =>
                 {
                     b.HasOne("BancoAula.Api.Modelos.Entidades.Agencia", "Agencia")
@@ -500,6 +612,11 @@ namespace BancoAula.Api.Dados.Migracoes
             modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.Agencia", b =>
                 {
                     b.Navigation("Contas");
+                });
+
+            modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.Cartao", b =>
+                {
+                    b.Navigation("Compras");
                 });
 
             modelBuilder.Entity("BancoAula.Api.Modelos.Entidades.Cliente", b =>
