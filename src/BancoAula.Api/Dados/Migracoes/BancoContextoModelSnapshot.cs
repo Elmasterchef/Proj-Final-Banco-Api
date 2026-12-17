@@ -105,7 +105,10 @@ namespace BancoAula.Api.Dados.Migracoes
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ContaId");
+                    b.HasIndex("ContaId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Cartoes_UmAtivoPorConta")
+                        .HasFilter("[Status] = 'Ativo'");
 
                     b.HasIndex("Numero")
                         .IsUnique();

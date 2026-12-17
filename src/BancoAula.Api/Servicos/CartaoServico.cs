@@ -4,6 +4,8 @@ using BancoAula.Api.Modelos.Entidades;
 using BancoAula.Api.Modelos.Enumeradores;
 using BancoAula.Api.Repositorios.Interfaces;
 using BancoAula.Api.Servicos.Interfaces;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace BancoAula.Api.Servicos;
 
@@ -60,7 +62,7 @@ public class CartaoServico : ICartaoServico
         };
 
         _cartaoRepositorio.Adicionar(cartao);
-        await _cartaoRepositorio.Salvar();
+        await SalvarComUmCartaoAtivoPorConta();
 
         return CartaoResposta.De(cartao);
     }
@@ -68,10 +70,15 @@ public class CartaoServico : ICartaoServico
     public async Task<RegistroCompraResposta> RegistrarCompra(int cartaoId, CompraRequisicao requisicao)
     {
         ValidacaoValor.ValidarValorMonetario(requisicao.Valor);
-        var cartao = await BuscarCartao(cartaoId);
+        var cartao = await _cartaoRepositorio.ObterComConta(cartaoId)
+            ?? throw new ExcecaoNaoEncontrado($"Cartão {cartaoId} não encontrado.");
 
         if (cartao.Status != StatusCartao.Ativo)
             throw new ExcecaoRegraNegocio("O cartão está bloqueado e não pode registrar compras.");
+
+        // segunda camada: o encerramento da conta já exige que não haja cartão ativo
+        if (!cartao.Conta.Ativa)
+            throw new ExcecaoRegraNegocio("A conta vinculada ao cartão está inativa.");
 
         if (requisicao.Valor > cartao.LimiteDisponivel)
             throw new ExcecaoRegraNegocio(
@@ -198,9 +205,22 @@ public class CartaoServico : ICartaoServico
             throw new ExcecaoRegraNegocio("A conta já possui outro cartão ativo.");
 
         cartao.Status = StatusCartao.Ativo;
-        await _cartaoRepositorio.Salvar();
+        await SalvarComUmCartaoAtivoPorConta();
 
         return CartaoResposta.De(cartao);
+    }
+
+    private async Task SalvarComUmCartaoAtivoPorConta()
+    {
+        try
+        {
+            await _cartaoRepositorio.Salvar();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            // dois pedidos ao mesmo tempo passaram na checagem; o índice único barrou o segundo
+            throw new ExcecaoConflito("A conta já possui um cartão ativo.");
+        }
     }
 
     private static void ValidarMesAno(int mes, int ano)

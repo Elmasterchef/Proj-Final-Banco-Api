@@ -114,6 +114,12 @@ public class BancoContexto : DbContext
             cartao.HasIndex(c => c.Numero).IsUnique();
             cartao.Property(c => c.NomeImpresso).HasMaxLength(60);
 
+            // garante no banco um único cartão ativo por conta, mesmo com emissões ou desbloqueios simultâneos
+            cartao.HasIndex(c => c.ContaId)
+                .IsUnique()
+                .HasFilter("[Status] = 'Ativo'")
+                .HasDatabaseName("IX_Cartoes_UmAtivoPorConta");
+
             // duas compras ao mesmo tempo no mesmo cartão: a segunda recebe 409 em vez de estourar o limite
             cartao.Property(c => c.RowVersion).IsRowVersion();
 
