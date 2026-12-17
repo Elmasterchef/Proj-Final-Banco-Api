@@ -12,15 +12,18 @@ public class ContaServico : IContaServico
     private readonly IContaRepositorio _contaRepositorio;
     private readonly IClienteRepositorio _clienteRepositorio;
     private readonly IAgenciaRepositorio _agenciaRepositorio;
+    private readonly ICartaoRepositorio _cartaoRepositorio;
 
     public ContaServico(
         IContaRepositorio contaRepositorio,
         IClienteRepositorio clienteRepositorio,
-        IAgenciaRepositorio agenciaRepositorio)
+        IAgenciaRepositorio agenciaRepositorio,
+        ICartaoRepositorio cartaoRepositorio)
     {
         _contaRepositorio = contaRepositorio;
         _clienteRepositorio = clienteRepositorio;
         _agenciaRepositorio = agenciaRepositorio;
+        _cartaoRepositorio = cartaoRepositorio;
     }
 
     public async Task<List<ContaResposta>> Listar(int? clienteId, int? agenciaId, TipoConta? tipo, bool? ativa)
@@ -78,6 +81,10 @@ public class ContaServico : IContaServico
 
         if (conta.Saldo != 0)
             throw new ExcecaoRegraNegocio("Para encerrar, a conta precisa estar com saldo zerado.");
+
+        // cartão bloqueado não impede: depois de encerrada, nem compra nem desbloqueio são aceitos
+        if (await _cartaoRepositorio.ContaPossuiCartaoAtivo(id))
+            throw new ExcecaoRegraNegocio("Bloqueie o cartão da conta antes de encerrá-la.");
 
         conta.Ativa = false;
         await _contaRepositorio.Salvar();
